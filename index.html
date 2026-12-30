@@ -1,0 +1,546 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Alexander &amp; Paola</title>
+  <style>
+    :root {
+      --bg: #0e0f14;
+      --card: #181922;
+      --soft: #222430;
+      --text: #f5f5f8;
+      --muted: #b8bccb;
+      --accent: #ff4d6d;
+      --accent-soft: rgba(255, 77, 109, 0.16);
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100dvh;
+      overflow: hidden;
+    }
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at top, #1f1726 0%, var(--bg) 60%);
+      color: var(--text);
+      display: grid;
+      place-items: center;
+      padding: 10px 14px;
+    }
+    .app {
+      width: 100%;
+      max-width: 440px;
+      height: 100%;
+      max-height: 760px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .topbar {
+      display: grid;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+    .progress-track {
+      width: 100%;
+      height: 5px;
+      border-radius: 999px;
+      background: #272938;
+      overflow: hidden;
+    }
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: var(--accent);
+      transition: width 0.25s ease;
+    }
+    .counter {
+      font-size: 0.75rem;
+      color: var(--muted);
+      text-align: right;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid #2b2d3d;
+      border-radius: 22px;
+      padding: 16px;
+      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.45);
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .slides-wrap {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+    .slide {
+      display: none !important;
+      animation: fadeIn 0.25s ease;
+      height: 100%;
+      min-height: 0;
+    }
+    .slide.active {
+      display: flex !important;
+      flex-direction: column;
+      justify-content: center;
+      gap: 8px;
+    }
+    .slide.bridge.active {
+      display: flex !important;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      gap: 10px;
+      text-align: center;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    h1 {
+      margin: 0;
+      font-size: 1.7rem;
+      line-height: 1.1;
+      text-align: center;
+      letter-spacing: -0.02em;
+    }
+    h2 {
+      margin: 0;
+      font-size: 1.2rem;
+      text-align: center;
+    }
+    p {
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.4;
+      font-size: 0.9rem;
+      text-align: center;
+    }
+    .tag {
+      display: inline-block;
+      font-size: 0.7rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #ff9cb0;
+      background: var(--accent-soft);
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+    .center { text-align: center; }
+    .letter-box {
+      background: var(--soft);
+      border: 1px solid #303448;
+      border-radius: 16px;
+      padding: 16px;
+      text-align: left;
+      display: grid;
+      gap: 10px;
+      overflow-y: auto;
+    }
+    .letter-box p {
+      text-align: left;
+      color: var(--text);
+      font-size: 0.92rem;
+      line-height: 1.55;
+    }
+    .letter-sign {
+      color: #ff9cb0 !important;
+      font-weight: 700;
+    }
+    .portada-img,
+    .single-img {
+      width: 100%;
+      flex: 1;
+      min-height: 0;
+      max-height: 58dvh;
+      object-fit: cover;
+      border-radius: 16px;
+      display: block;
+      background: #262836;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      flex: 1;
+      min-height: 0;
+      align-content: center;
+    }
+    .grid-2 img {
+      width: 100%;
+      height: 100%;
+      max-height: 56dvh;
+      aspect-ratio: 3 / 4;
+      object-fit: cover;
+      border-radius: 12px;
+      display: block;
+      background: #262836;
+    }
+    .grid-2.compact {
+      grid-template-rows: repeat(2, minmax(0, 1fr));
+    }
+    .grid-2.compact img {
+      max-height: 27dvh;
+      aspect-ratio: 1 / 1;
+    }
+    .caption {
+      background: var(--soft);
+      border: 1px solid #2f3244;
+      border-radius: 12px;
+      padding: 9px 12px;
+      font-size: 0.88rem;
+      color: var(--text);
+      text-align: center;
+      line-height: 1.35;
+      flex-shrink: 0;
+    }
+    .nav {
+      display: flex;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+    button {
+      border: 0;
+      border-radius: 999px;
+      padding: 11px 16px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .nav button {
+      flex: 1;
+    }
+    #btn-prev {
+      background: #2a2d3d;
+      color: var(--text);
+    }
+    #btn-next {
+      background: var(--accent);
+      color: #fff;
+    }
+    button:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+    .arena {
+      position: relative;
+      height: 150px;
+      margin-top: 8px;
+      border-radius: 16px;
+      background: #12131a;
+      border: 1px dashed #393c52;
+      overflow: hidden;
+    }
+    #btn-si {
+      position: absolute;
+      left: 22px;
+      top: 52px;
+      background: var(--accent);
+      color: #fff;
+      padding: 12px 26px;
+    }
+    #btn-no {
+      position: absolute;
+      right: 22px;
+      top: 52px;
+      background: #36394c;
+      color: #fff;
+      padding: 12px 24px;
+      transition: left 0.14s ease, top 0.14s ease;
+      touch-action: none;
+    }
+    .respuesta {
+      min-height: 24px;
+      text-align: center;
+      font-weight: 700;
+      color: #ff9cb0;
+      line-height: 1.45;
+      font-size: 0.92rem;
+    }
+    .nota-cierre {
+      margin-top: 10px;
+      padding: 10px 14px;
+      background: var(--soft);
+      border: 1px solid #303448;
+      border-radius: 12px;
+      color: var(--text);
+      font-weight: 500;
+    }
+    .restart-wrap {
+      margin-top: 10px;
+      text-align: center;
+      display: none;
+    }
+    #btn-restart {
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid #393c52;
+      padding: 8px 16px;
+      font-size: 0.85rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="topbar">
+      <div class="progress-track">
+        <div class="progress-bar" id="progress-bar"></div>
+      </div>
+      <div class="counter" id="counter">1 / 14</div>
+    </div>
+
+    <main class="card">
+      <div class="slides-wrap">
+        <section class="slide active center">
+          <div><span class="tag">Para mi persona favorita</span></div>
+          <h1>Alexander &amp; Paola</h1>
+          <img class="portada-img" src="portada.jpg" alt="Alexander y Paola" onerror="this.src='https://uploads.onecompiler.io/45dkv42ua/45dkv4k2k/Juntos9.jpeg';" />
+          <div class="caption">Paola: Lo mejor que me ha pasado ha sido conocerte.</div>
+        </section>
+
+        <section class="slide">
+          <div class="center">
+            <span class="tag">Una carta para ti</span>
+          </div>
+          <h2>Antes de empezar…</h2>
+          <div class="letter-box">
+            <p>Paola,</p>
+            <p>Quería dejarte este espacio pequeño para cerrar el año recordando lo bien que se siente tenerte cerca. Entre nuestra todas nuestras discusiones, peleas y ya sabes todo eso, siempre has sido la persona que me ha ayudado a llegar a donde estoy.</p>
+            <p>Gracias por la paciencia, por la compañia que me das, por las risas y por hacer darme cuenta que no todo es malo en este mundo.</p>
+            <p class="letter-sign">— Alexander tu guapote</p>
+          </div>
+        </section>
+
+        <section class="slide center bridge">
+          <div><span class="tag">Un repaso</span></div>
+          <h2>Y para recordarte por qué…</h2>
+          <p>Aquí van algunas de mis fotos favoritas tuyas.</p>
+        </section>
+
+        <section class="slide">
+          <div class="center"><span class="tag">Lo bonita que eres · 1/6</span></div>
+          <div class="grid-2">
+            <img src="ella1.jpg" alt="Paola 1" onerror="this.src='https://uploads.onecompiler.io/45dkv42ua/45dkv4k2k/Ella5.jpeg';" />
+            <img src="ella2.jpg" alt="Paola 2" onerror="this.src='https://uploads.onecompiler.io/45dkv42ua/45dkv4k2k/Ella10.jpeg';" />
+          </div>
+          <div class="caption">Tu sonrisa que me gusta mucho.</div>
+        </section>
+
+        <section class="slide">
+          <div class="center"><span class="tag">Lo bonita que eres · 2/6</span></div>
+          <div class="grid-2">
+            <img src="ella3.jpg" alt="Paola 3" onerror="this.src='https://uploads.onecompiler.io/45dkv42ua/45dkv4k2k/Ella6.jpeg';" />
+            <img src="ella4.jpg" alt="Paola 4" onerror="this.src='https://uploads.onecompiler.io/45dkv42ua/45dkv4k2k/Ella9.jpeg';" />
+          </div>
+          <div class="caption">Tus ojos tan bonitos y tu mirada tan dulce.</div>
+        </section>
+
+        <section class="slide">
+          <div class="center"><span class="tag">Lo bonita que eres · 3/6</span></div>
+          <div class="grid-2">
+            <img src="ella5.jpg" alt="Paola 5" onerror="this.src='https://uploads.onecompiler.io/45dkv42ua/45dkv4k2k/Ella12.jpeg';" />
+            <img src="ella6.jpg" alt="Paola 6" onerror="this.src='https://uploads.onecompiler.io/45dkv42ua/45dkv4k2k/Ella2.jpeg';" />
+          </div>
+          <div class="caption">Hasta en tus fotos más casuales te ves bien preciosa.</div>
+        </section>
+
+        <section class="slide">
+          <div class="center"><span class="tag">Lo bonita que eres · 4/6</span></div>
+          <div class="grid-2">
+            <img src="ella7.jpg" alt="Paola 7" onerror="this.src='https://uploads.onecompiler.io/45dkv42ua/45dkv4k2k/Ella11.jpeg';" />
+            <img src="ella8.jpg" alt="Paola 8" onerror="this.src='https://uploads.onecompiler.io/45dkv42ua/45dkv4k2k/Ella7.jpeg';" />
+          </div>
+          <div class="caption">Hay veces que los días pesan, luego me acuerdo que estas conmigo y se me pasa.</div>
+        </section>
+
+        <section class="slide">
+          <div class="center"><span class="tag">Lo bonita que eres · 5/6</span></div>
+          <div class="grid-2">
+            <img src="ella9.jpg" alt="Paola 9" onerror="this.src='https://uploads.onecompiler.io/45dkv42ua/45dkv4k2k/Ella3.jpeg';" />
+            <img src="ella10.jpg" alt="Paola 10" onerror="this.src='https://uploads.onecompiler.io/45dkv42ua/45dkv4k2k/Ella1.jpeg';" />
+          </div>
+          <div class="caption">Y no falta la versión del gym, esa me quiere verguiar.</div>
+        </section>
+
+        <section class="slide">
+          <div class="center"><span class="tag">Lo bonita que eres · 6/6</span></div>
+          <div class="grid-2">
+            <img src="ella11.jpg" alt="Paola 11" onerror="this.src='https://uploads.onecompiler.io/45dkv42ua/45dkv4k2k/Ella8.jpeg';" />
+            <img src="ella12.jpg" alt="Paola 12" onerror="this.src='https://uploads.onecompiler.io/45dkv42ua/45dkv4k2k/Ella4.jpeg';" />
+          </div>
+          <div class="caption">Mi pechiocha.</div>
+        </section>
+
+        <section class="slide">
+          <h2>Nosotros</h2>
+          <p>El inicia de nuestro convivencia, estan mas fotos viejas, pero no las tengo jajaja.</p>
+          <div class="grid-2 compact">
+            <img src="nosotros1.jpg" alt="Nosotros 1" onerror="this.src='https://uploads.onecompiler.io/45dkv42ua/45dkv4k2k/Juntos14.jpeg';" />
+            <img src="nosotros2.jpg" alt="Nosotros 2" onerror="this.src='https://uploads.onecompiler.io/45dkv42ua/45dkv4k2k/Juntos13.jpeg';" />
+            <img src="nosotros3.jpg" alt="Nosotros 3" onerror="this.src='https://uploads.onecompiler.io/45dkv42ua/45dkv4k2k/Juntos12.jpeg';" />
+            <img src="nosotros4.jpg" alt="Nosotros 4" onerror="this.src='https://uploads.onecompiler.io/45dkv42ua/45dkv4k2k/Juntos11.jpeg';" />
+          </div>
+        </section>
+
+        <section class="slide">
+          <h2>Más de nosotros</h2>
+          <p>Pues casi a mitad de la carrera (me siento bien malote en la tercera foto).</p>
+          <div class="grid-2 compact">
+            <img src="nosotros5.jpg" alt="Nosotros 5" onerror="this.src='https://uploads.onecompiler.io/45dkv42ua/45dkv4k2k/Juntos5.jpeg';" />
+            <img src="nosotros6.jpg" alt="Nosotros 6" onerror="this.src='https://uploads.onecompiler.io/45dkv42ua/45dkv4k2k/Juntos10.jpeg';" />
+            <img src="nosotros7.jpg" alt="Nosotros 7" onerror="this.src='https://uploads.onecompiler.io/45dkv42ua/45dkv4k2k/Juntos2.jpeg';" />
+            <img src="nosotros8.jpg" alt="Nosotros 8" onerror="this.src='https://uploads.onecompiler.io/45dkv42ua/45dkv4k2k/Juntos8.jpeg';" />
+          </div>
+        </section>
+
+        <section class="slide">
+          <h2>Mis momentos favoritos</h2>
+          <p>y pues de todo lo que hemos hecho, tú sigues siendo la mejor parte.</p>
+          <div class="grid-2 compact">
+            <img src="nosotros9.jpg" alt="Nosotros 9" onerror="this.src='https://uploads.onecompiler.io/45dkv42ua/45dkv4k2k/Juntos7.jpeg';" />
+            <img src="nosotros10.jpg" alt="Nosotros 10" onerror="this.src='https://uploads.onecompiler.io/45dkv42ua/45dkv4k2k/Juntos6.jpeg';" />
+            <img src="nosotros11.jpg" alt="Nosotros 11" onerror="this.src='https://uploads.onecompiler.io/45dkv42ua/45dkv4k2k/Juntos3.jpeg';" />
+            <img src="nosotros12.jpg" alt="Nosotros 12" onerror="this.src='https://uploads.onecompiler.io/45dkv42ua/45dkv4k2k/Juntos1.jpeg';" />
+          </div>
+        </section>
+
+        <section class="slide">
+          <div class="center"><span class="tag">Mi favorita</span></div>
+          <img class="single-img" src="nosotros13.jpg" alt="Nuestra foto favorita" onerror="this.src='https://uploads.onecompiler.io/45dkv42ua/45dkv4k2k/Juntos15.jpeg';" />
+          <div class="caption">Dah, era obvio no?, la mejor foto al final.</div>
+        </section>
+
+        <section class="slide">
+          <div class="center"><span class="tag">Y por último</span></div>
+          <h2>Me perdonas?</h2>
+          <div class="arena" id="arena">
+            <button id="btn-si" type="button">Sí</button>
+            <button id="btn-no" type="button">No</button>
+          </div>
+          <div class="respuesta" id="respuesta"></div>
+          <div class="restart-wrap" id="restart-wrap">
+            <button id="btn-restart" type="button">Volver al inicio</button>
+          </div>
+        </section>
+      </div>
+
+      <div class="nav">
+        <button id="btn-prev" type="button">Atrás</button>
+        <button id="btn-next" type="button">Siguiente</button>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    const slides = Array.from(document.querySelectorAll('.slide'));
+    const btnPrev = document.getElementById('btn-prev');
+    const btnNext = document.getElementById('btn-next');
+    const progressBar = document.getElementById('progress-bar');
+    const counter = document.getElementById('counter');
+
+    let current = 0;
+
+    function renderSlide() {
+      slides.forEach((s, i) => s.classList.toggle('active', i === current));
+      btnPrev.disabled = current === 0;
+      const isLast = current === slides.length - 1;
+      btnNext.style.display = isLast ? 'none' : '';
+      btnNext.style.visibility = isLast ? 'hidden' : 'visible';
+      btnNext.textContent = current === 0 ? 'Empezar' : 'Siguiente';
+      const pct = ((current + 1) / slides.length) * 100;
+      progressBar.style.width = `${pct}%`;
+      counter.textContent = `${current + 1} / ${slides.length}`;
+    }
+
+    btnPrev.addEventListener('click', () => {
+      if (current > 0) {
+        current -= 1;
+        renderSlide();
+      }
+    });
+
+    btnNext.addEventListener('click', () => {
+      if (current < slides.length - 1) {
+        current += 1;
+        renderSlide();
+      }
+    });
+
+    const arena = document.getElementById('arena');
+    const btnNo = document.getElementById('btn-no');
+    const btnSi = document.getElementById('btn-si');
+    const respuesta = document.getElementById('respuesta');
+    const restartWrap = document.getElementById('restart-wrap');
+    const btnRestart = document.getElementById('btn-restart');
+
+    let escapes = 0;
+    const frases = [
+      'apoco vas a elegir que no?',
+      'De nuevo?',
+      'Hmmm, tu otra vez',
+      'Ya pue',
+      'Otra vez? voy a tener que sacar mi truco',
+      'Te amo anita'
+    ];
+
+    function aceptarPorInsistencia() {
+      btnNo.style.display = 'none';
+      respuesta.textContent = 'ya pon que si, no hay mas frases';
+    }
+
+    function huir(e) {
+      if (e) e.preventDefault();
+      if (escapes >= frases.length) {
+        aceptarPorInsistencia();
+        return;
+      }
+
+      const pad = 10;
+      const maxX = Math.max(pad, arena.clientWidth - btnNo.offsetWidth - pad);
+      const maxY = Math.max(pad, arena.clientHeight - btnNo.offsetHeight - pad);
+
+      btnNo.style.left = `${pad + Math.random() * (maxX - pad)}px`;
+      btnNo.style.right = 'auto';
+      btnNo.style.top = `${pad + Math.random() * (maxY - pad)}px`;
+
+      respuesta.textContent = frases[escapes];
+      escapes += 1;
+    }
+
+    btnNo.addEventListener('pointerenter', huir);
+    btnNo.addEventListener('pointerdown', huir);
+    btnNo.addEventListener('touchstart', huir, { passive: false });
+    btnNo.addEventListener('focus', huir);
+
+    btnSi.addEventListener('click', () => {
+      btnNo.style.display = 'none';
+      respuesta.innerHTML = 'ahh, ya elegiste el si<br>JAJAJAJ<div class="nota-cierre">Y ya en serio, no lo olvides: muchas gracias por estar conmigo </div>';
+      restartWrap.style.display = 'block';
+    });
+
+    btnRestart.addEventListener('click', () => {
+      current = 0;
+      escapes = 0;
+      btnNo.style.display = '';
+      btnNo.style.left = 'auto';
+      btnNo.style.right = '22px';
+      btnNo.style.top = '52px';
+      respuesta.textContent = '';
+      restartWrap.style.display = 'none';
+      renderSlide();
+    });
+
+    renderSlide();
+  </script>
+</body>
+</html>
